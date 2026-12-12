@@ -117,14 +117,11 @@ a {
     text-decoration: none;
 }
 
-button:focus,
 button:focus-visible,
-a:focus,
 a:focus-visible,
-input:focus,
 input:focus-visible {
-    outline: none !important;
-    box-shadow: none !important;
+    outline: 2px solid #ffffff;
+    outline-offset: 4px;
 }
 
 noscript {
