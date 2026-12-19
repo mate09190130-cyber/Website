@@ -21,6 +21,13 @@ const icons = {
 
 const state = { started: false, starting: false, lastVolume: 0.5 };
 
+function getSafeVolume(value, fallback = 0.5) {
+    const volume = Number(value);
+    return Number.isFinite(volume)
+        ? Math.min(1, Math.max(0, volume))
+        : fallback;
+}
+
 function formatTime(seconds) {
     if (!Number.isFinite(seconds) || seconds < 0) return "0:00";
     const minutes = Math.floor(seconds / 60);
@@ -98,7 +105,8 @@ function setViewportHeight() {
 document.addEventListener("DOMContentLoaded", () => {
     if (!video) return;
     video.preload = "none";
-    video.volume = Number(volumeSlider?.value ?? 0.5);
+    video.volume = getSafeVolume(volumeSlider?.value);
+    state.lastVolume = video.volume || state.lastVolume;
     video.disablePictureInPicture = true;
     setViewportHeight();
     updateControls();
@@ -110,7 +118,7 @@ playPauseButton?.addEventListener("click", togglePlayPause);
 muteButton?.addEventListener("click", toggleMute);
 volumeSlider?.addEventListener("input", event => {
     if (!video) return;
-    const volume = Math.min(1, Math.max(0, Number(event.target.value)));
+    const volume = getSafeVolume(event.target.value, video.volume);
     video.volume = volume;
     video.muted = volume === 0;
     if (volume > 0) state.lastVolume = volume;
@@ -131,7 +139,18 @@ video?.addEventListener("error", () => {
 });
 
 document.addEventListener("keydown", event => {
-    if (event.key === " " || event.key === "Enter") {
+    if (
+        event.key === " " ||
+        event.key === "Escape" ||
+        event.key === "Tab"
+    ) {
+        event.preventDefault();
+        event.stopPropagation();
+        document.activeElement?.blur?.();
+        return;
+    }
+
+    if (event.key === "Enter") {
         if (event.target instanceof HTMLInputElement) return;
         event.preventDefault();
         togglePlayPause();

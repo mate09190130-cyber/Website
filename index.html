@@ -4,6 +4,10 @@
     <!-- Basic -->
     <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta
+        http-equiv="Content-Security-Policy"
+        content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; media-src 'self'; connect-src 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests"
+    >
 
     <!-- Mobile -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -14,7 +18,7 @@
     <meta name="keywords" content="mateee, instagram, tiktok, spotify">
     <meta name="author" content="mateee">
     <meta name="robots" content="index, follow">
-    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <meta name="referrer" content="no-referrer">
     <link rel="canonical" href="https://mateee.xyz">
 
     <!-- Theme / Browser UI -->
@@ -57,11 +61,11 @@
     <!-- Performance -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="preload" href="Style.css" as="style">
+    <link rel="preload" href="Style.css?v=2" as="style">
     <link rel="preload" href="Image.jpg" as="image">
 
     <!-- CSS -->
-    <link rel="stylesheet" href="Style.css">
+    <link rel="stylesheet" href="Style.css?v=2">
 </head>
 
 <body>
@@ -191,7 +195,7 @@
     </div>
 
     <!-- JavaScript -->
-    <script src="Javascript.js?v=6"></script>
+    <script src="Javascript.js?v=7"></script>
 
 </body>
 </html>
