@@ -3,6 +3,8 @@
 const overlay = document.getElementById("overlay");
 const enterButton = document.getElementById("enterButton");
 const video = document.getElementById("backgroundVideo");
+const audio = document.getElementById("backgroundAudio");
+const media = audio || video;
 const playerControls = document.getElementById("playerControls");
 const playPauseButton = document.getElementById("playPauseButton");
 const playPauseIcon = document.getElementById("playPauseIcon");
@@ -20,6 +22,10 @@ const icons = {
 };
 
 const state = { started: false, starting: false, lastVolume: 0.5 };
+
+const mediaSessionArtwork = [
+    { src: "media-artwork.png", sizes: "512x512", type: "image/png" }
+];
 
 function getSafeVolume(value, fallback = 0.5) {
     const volume = Number(value);
@@ -40,35 +46,116 @@ function setIcon(element, icon) {
 }
 
 function updateControls() {
-    if (!video) return;
-    const paused = video.paused;
+    if (!media) return;
+    const paused = media.paused;
     setIcon(playPauseIcon, paused ? icons.play : icons.pause);
     playPauseButton?.setAttribute("aria-label", paused ? "Play video" : "Pause video");
     playPauseButton?.setAttribute("title", paused ? "Play" : "Pause");
 
-    const muted = video.muted || video.volume === 0;
-    setIcon(volumeIcon, muted ? icons.mute : video.volume < 0.5 ? icons.low : icons.high);
+    const muted = media.muted || media.volume === 0;
+    setIcon(volumeIcon, muted ? icons.mute : media.volume < 0.5 ? icons.low : icons.high);
     muteButton?.setAttribute("aria-label", muted ? "Unmute video" : "Mute video");
     muteButton?.setAttribute("title", muted ? "Unmute" : "Mute");
 
-    if (volumeSlider) volumeSlider.value = muted ? "0" : String(video.volume);
-    if (timeDisplay) timeDisplay.textContent = `${formatTime(video.currentTime)} / ${formatTime(video.duration)}`;
+    if (volumeSlider) volumeSlider.value = muted ? "0" : String(media.volume);
+    if (timeDisplay) timeDisplay.textContent = `${formatTime(media.currentTime)} / ${formatTime(media.duration)}`;
+    updateMediaSession();
+}
+
+function syncVideoToAudio(shouldPlay = false) {
+    if (!audio || !video) return Promise.resolve();
+
+    if (Math.abs(video.currentTime - audio.currentTime) > 0.25) {
+        video.currentTime = audio.currentTime;
+    }
+
+    if (!shouldPlay || document.hidden || audio.paused) return Promise.resolve();
+    return video.play().catch(() => undefined);
+}
+
+function pauseMedia() {
+    media?.pause();
+    video?.pause();
+    updateControls();
+}
+
+function seekMedia(time) {
+    if (!media || !Number.isFinite(time)) return;
+    const duration = Number.isFinite(media.duration) ? media.duration : time;
+    const targetTime = Math.max(0, Math.min(time, duration));
+    media.currentTime = targetTime;
+    if (video) video.currentTime = targetTime;
+    updateControls();
+}
+
+function updateMediaSession() {
+    if (!media || !("mediaSession" in navigator)) return;
+
+    navigator.mediaSession.playbackState = media.paused ? "paused" : "playing";
+
+    if (!Number.isFinite(media.duration) || media.duration <= 0) return;
+    try {
+        navigator.mediaSession.setPositionState({
+            duration: media.duration,
+            playbackRate: media.playbackRate,
+            position: Math.min(media.currentTime, media.duration)
+        });
+    } catch {
+        // Older mobile browsers may not support position state for streamed media.
+    }
+}
+
+function configureMediaSession() {
+    if (!("mediaSession" in navigator)) return;
+
+    if ("MediaMetadata" in window) {
+        navigator.mediaSession.metadata = new MediaMetadata({
+            title: "mateee",
+            artist: "mateee",
+            album: "mateee.xyz",
+            artwork: mediaSessionArtwork
+        });
+    }
+
+    const handlers = {
+        play: () => { startMedia(); },
+        pause: pauseMedia,
+        seekbackward: details => { seekMedia((media?.currentTime || 0) - (details.seekOffset || 10)); },
+        seekforward: details => { seekMedia((media?.currentTime || 0) + (details.seekOffset || 10)); },
+        seekto: details => { if (details.seekTime !== undefined) seekMedia(details.seekTime); }
+    };
+
+    Object.entries(handlers).forEach(([action, handler]) => {
+        try {
+            navigator.mediaSession.setActionHandler(action, handler);
+        } catch {
+            // Unsupported actions are optional and safely ignored.
+        }
+    });
 }
 
 async function startMedia() {
-    if (!video || state.starting) return;
+    if (!media || state.starting) return;
     state.starting = true;
-    video.preload = "auto";
-    video.load();
+
+    if (!state.started) {
+        video?.setAttribute("preload", "auto");
+        audio?.setAttribute("preload", "auto");
+        video?.load();
+        audio?.load();
+    }
+
     overlay?.classList.add("hidden");
     playerControls?.classList.add("visible");
 
     try {
-        video.muted = video.volume === 0;
-        await video.play();
+        if (video) video.muted = true;
+        media.muted = media.volume === 0;
+        await media.play();
         state.started = true;
+        await syncVideoToAudio(true);
     } catch (error) {
-        console.warn("Video could not start:", error);
+        console.warn("Media could not start:", error);
         state.started = false;
         overlay?.classList.remove("hidden");
         playerControls?.classList.remove("visible");
@@ -80,20 +167,20 @@ async function startMedia() {
 }
 
 function togglePlayPause() {
-    if (!video) return;
+    if (!media) return;
     if (!state.started) return void startMedia();
-    if (video.paused) video.play().catch(() => undefined);
-    else video.pause();
+    if (media.paused) startMedia();
+    else pauseMedia();
 }
 
 function toggleMute() {
-    if (!video) return;
-    if (video.muted || video.volume === 0) {
-        video.muted = false;
-        video.volume = state.lastVolume || 0.5;
+    if (!media) return;
+    if (media.muted || media.volume === 0) {
+        media.muted = false;
+        media.volume = state.lastVolume || 0.5;
     } else {
-        state.lastVolume = video.volume;
-        video.muted = true;
+        state.lastVolume = media.volume;
+        media.muted = true;
     }
     updateControls();
 }
@@ -103,12 +190,17 @@ function setViewportHeight() {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-    if (!video) return;
-    video.preload = "none";
-    video.volume = getSafeVolume(volumeSlider?.value);
-    state.lastVolume = video.volume || state.lastVolume;
-    video.disablePictureInPicture = true;
+    if (!media) return;
+    video?.setAttribute("preload", "none");
+    audio?.setAttribute("preload", "none");
+    media.volume = getSafeVolume(volumeSlider?.value);
+    state.lastVolume = media.volume || state.lastVolume;
+    if (video) {
+        video.muted = true;
+        video.disablePictureInPicture = true;
+    }
     setViewportHeight();
+    configureMediaSession();
     updateControls();
 });
 
@@ -117,25 +209,37 @@ enterButton?.addEventListener("click", event => { event.stopPropagation(); start
 playPauseButton?.addEventListener("click", togglePlayPause);
 muteButton?.addEventListener("click", toggleMute);
 volumeSlider?.addEventListener("input", event => {
-    if (!video) return;
-    const volume = getSafeVolume(event.target.value, video.volume);
-    video.volume = volume;
-    video.muted = volume === 0;
+    if (!media) return;
+    const volume = getSafeVolume(event.target.value, media.volume);
+    media.volume = volume;
+    media.muted = volume === 0;
     if (volume > 0) state.lastVolume = volume;
     updateControls();
 });
 
-video?.addEventListener("timeupdate", updateControls);
-video?.addEventListener("loadedmetadata", updateControls);
-video?.addEventListener("play", updateControls);
-video?.addEventListener("pause", updateControls);
-video?.addEventListener("volumechange", updateControls);
-video?.addEventListener("error", () => {
+media?.addEventListener("timeupdate", () => {
+    syncVideoToAudio();
+    updateControls();
+});
+media?.addEventListener("loadedmetadata", updateControls);
+media?.addEventListener("play", () => {
+    syncVideoToAudio(true);
+    updateControls();
+});
+media?.addEventListener("pause", updateControls);
+media?.addEventListener("volumechange", updateControls);
+media?.addEventListener("error", () => {
     if (!state.started) return;
     state.started = false;
     overlay?.classList.remove("hidden");
     playerControls?.classList.remove("visible");
     if (enterButton) enterButton.textContent = "Tap to retry";
+});
+
+document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && state.started && !media?.paused) {
+        syncVideoToAudio(true);
+    }
 });
 
 document.addEventListener("keydown", event => {

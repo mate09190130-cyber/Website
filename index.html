@@ -35,8 +35,8 @@
     <!-- Favicon / App Icons -->
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
-    <link rel="apple-touch-icon" href="apple-touch-icon.png" sizes="180x180">
-    <link rel="manifest" href="site.webmanifest">
+    <link rel="apple-touch-icon" href="media-artwork.png" sizes="512x512">
+    <link rel="manifest" href="site.webmanifest?v=3">
 
     <!-- Open Graph / Discord Embed -->
     <meta property="og:type" content="website">
@@ -87,6 +87,7 @@
         class="background-video"
         preload="none"
         loop
+        muted
         playsinline
         webkit-playsinline
         poster="Image.jpg"
@@ -94,6 +95,11 @@
         <source src="Video.mp4" type="video/mp4">
         Your browser does not support the video tag.
     </video>
+
+    <!-- Audio remains available to the system player when the browser is backgrounded. -->
+    <audio id="backgroundAudio" preload="none" loop playsinline>
+        <source src="Video.mp4" type="audio/mp4">
+    </audio>
 
     <!-- Dark Video Tint -->
     <div class="video-overlay"></div>
