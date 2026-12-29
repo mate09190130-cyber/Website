@@ -298,7 +298,7 @@ noscript {
     padding:
         max(20px, env(safe-area-inset-top))
         max(20px, env(safe-area-inset-right))
-        max(95px, env(safe-area-inset-bottom))
+        max(20px, env(safe-area-inset-bottom))
         max(20px, env(safe-area-inset-left));
 
     text-align: center;
@@ -404,204 +404,55 @@ noscript {
 }
 
 /* ======================================================
-   PLAYER CONTROLS
+   MUTE BUTTON
 ====================================================== */
 
-.player-controls {
+.mute-button {
+    --offset: clamp(16px, 2vw, 32px);
     position: fixed;
-
-    left: 50%;
-    bottom: max(20px, env(safe-area-inset-bottom));
-
-    transform: translateX(-50%);
-
+    top: calc(env(safe-area-inset-top, 0px) + var(--offset));
+    right: calc(env(safe-area-inset-right, 0px) + var(--offset));
     z-index: 55;
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    gap: clamp(10px, 2vw, 16px);
-
-    width: max-content;
-    max-width: calc(100vw - 30px);
-
-    padding: 12px 22px;
-
-    background: var(--dark-glass);
-
+    display: grid;
+    place-items: center;
+    width: clamp(48px, 4vw, 56px);
+    aspect-ratio: 1;
+    padding: 0;
     border: 1px solid var(--soft-border);
-    border-radius: 999px;
-
-    color: #ffffff;
-
+    border-radius: 50%;
+    color: #fff;
+    background: var(--dark-glass);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
-
     box-shadow: var(--shadow-strong);
-
-    opacity: 0;
-    visibility: hidden;
-
-    transition:
-        opacity 0.6s ease,
-        visibility 0.6s ease,
-        background var(--transition-fast),
-        transform var(--transition-fast);
-}
-
-.player-controls.visible {
-    opacity: 1;
-    visibility: visible;
-}
-
-.player-controls:hover {
-    background: var(--dark-glass-hover);
-    transform: translateX(-50%) scale(1.018);
-}
-
-.control-button {
-    width: 25px;
-    height: 25px;
-
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-
-    flex: 0 0 auto;
-
-    border: none;
-    outline: none;
-
-    background: transparent;
-
-    color: #ffffff;
-
     cursor: pointer;
-
-    opacity: 0.92;
-
-    transition:
-        transform var(--transition-fast),
-        opacity var(--transition-fast);
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity 0.3s ease, background var(--transition-fast), transform var(--transition-fast);
 }
 
-.control-button:hover {
-    transform: scale(1.12);
+.mute-button.visible {
+    visibility: visible;
     opacity: 1;
 }
 
-.control-button:active {
+.mute-button svg {
+    width: 50%;
+    height: 50%;
+    pointer-events: none;
+}
+
+.mute-button:hover {
+    background: var(--dark-glass-hover);
+}
+
+.mute-button:active {
     transform: scale(0.94);
 }
 
-.control-button svg {
-    width: 100%;
-    height: 100%;
-
-    pointer-events: none;
-}
-
-.time-display {
-    color: #ffffff;
-
-    font-size: clamp(0.74rem, 1.7vw, 0.92rem);
-    font-weight: 500;
-
-    letter-spacing: 0.7px;
-
-    font-variant-numeric: tabular-nums;
-
-    white-space: nowrap;
-
-    opacity: 0.92;
-
-    pointer-events: none !important;
-}
-
-.control-divider {
-    width: 1px;
-    height: 23px;
-
-    flex: 0 0 auto;
-
-    background: rgba(255, 255, 255, 0.28);
-
-    margin: 0 2px;
-
-    pointer-events: none;
-}
-
-.volume-slider {
-    -webkit-appearance: none;
-    appearance: none;
-
-    width: clamp(58px, 10vw, 88px);
-    height: 4px;
-
-    flex: 0 0 auto;
-
-    border-radius: 999px;
-
-    background: rgba(255, 255, 255, 0.32);
-
-    outline: none;
-
-    cursor: pointer;
-
-    transition:
-        background var(--transition-fast);
-}
-
-.volume-slider:hover {
-    background: rgba(255, 255, 255, 0.45);
-}
-
-.volume-slider::-webkit-slider-thumb {
-    -webkit-appearance: none;
-    appearance: none;
-
-    width: 14px;
-    height: 14px;
-
-    border-radius: 50%;
-
-    background: #ffffff;
-
-    cursor: pointer;
-
-    box-shadow:
-        0 0 8px rgba(0, 0, 0, 0.75);
-
-    transition:
-        transform var(--transition-fast);
-}
-
-.volume-slider::-webkit-slider-thumb:hover {
-    transform: scale(1.18);
-}
-
-.volume-slider::-moz-range-thumb {
-    width: 14px;
-    height: 14px;
-
-    border: none;
-    border-radius: 50%;
-
-    background: #ffffff;
-
-    cursor: pointer;
-
-    box-shadow:
-        0 0 8px rgba(0, 0, 0, 0.75);
-}
-
-.volume-slider::-moz-range-track {
-    height: 4px;
-
-    border-radius: 999px;
-
-    background: rgba(255, 255, 255, 0.32);
+.mute-button:focus-visible {
+    outline: 2px solid white;
+    outline-offset: 3px;
 }
 
 /* ======================================================
@@ -627,7 +478,7 @@ noscript {
         padding:
             max(18px, env(safe-area-inset-top))
             16px
-            max(90px, env(safe-area-inset-bottom))
+            max(18px, env(safe-area-inset-bottom))
             16px;
     }
 
@@ -649,29 +500,6 @@ noscript {
     .social-link svg {
         width: 17px;
         height: 17px;
-    }
-
-    .player-controls {
-        bottom: max(18px, env(safe-area-inset-bottom));
-
-        padding: 11px 18px;
-
-        gap: 12px;
-    }
-
-    .control-divider,
-    #muteButton,
-    .volume-slider {
-        display: none;
-    }
-
-    .control-button {
-        width: 24px;
-        height: 24px;
-    }
-
-    .time-display {
-        font-size: 0.78rem;
     }
 }
 
@@ -697,15 +525,6 @@ noscript {
         width: 16px;
         height: 16px;
     }
-
-    .player-controls {
-        padding: 10px 15px;
-        gap: 10px;
-    }
-
-    .time-display {
-        font-size: 0.72rem;
-    }
 }
 
 @media (max-width: 330px) {
@@ -724,11 +543,6 @@ noscript {
     .social-link {
         font-size: 0.76rem;
         letter-spacing: 0.8px;
-    }
-
-    .player-controls {
-        max-width: calc(100vw - 16px);
-        padding: 9px 12px;
     }
 }
 
@@ -749,15 +563,6 @@ noscript {
     .socials {
         gap: 12px 24px;
     }
-
-    .text-content {
-        padding-bottom: 72px;
-    }
-
-    .player-controls {
-        bottom: 12px;
-        padding: 9px 18px;
-    }
 }
 
 @media (max-height: 360px) and (orientation: landscape) {
@@ -773,10 +578,6 @@ noscript {
     .social-link svg {
         width: 15px;
         height: 15px;
-    }
-
-    .player-controls {
-        padding: 8px 15px;
     }
 }
 

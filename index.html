@@ -61,11 +61,11 @@
     <!-- Performance -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="preload" href="Style.css?v=2" as="style">
+    <link rel="preload" href="Style.css?v=3" as="style">
     <link rel="preload" href="Image.jpg" as="image">
 
     <!-- CSS -->
-    <link rel="stylesheet" href="Style.css?v=2">
+    <link rel="stylesheet" href="Style.css?v=3">
 </head>
 
 <body>
@@ -156,52 +156,19 @@
 
     </main>
 
-    <!-- Bottom Media Bar -->
-    <div id="playerControls" class="player-controls">
-
-        <button
-            id="playPauseButton"
-            class="control-button"
-            type="button"
-            aria-label="Play video"
-        >
-            <svg id="playPauseIcon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path d="M8 5v14l11-7z"/>
-            </svg>
-        </button>
-
-        <span id="timeDisplay" class="time-display">
-            0:00 / 0:00
-        </span>
-
-        <span class="control-divider"></span>
-
-        <button
-            id="muteButton"
-            class="control-button"
-            type="button"
-            aria-label="Mute video"
-        >
-            <svg id="volumeIcon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
-            </svg>
-        </button>
-
-        <input
-            type="range"
-            id="volumeSlider"
-            class="volume-slider"
-            min="0"
-            max="1"
-            step="0.01"
-            value="0.5"
-            aria-label="Volume"
-        >
-
-    </div>
+    <button
+        id="muteButton"
+        class="mute-button"
+        type="button"
+        aria-label="Mute video"
+    >
+        <svg id="volumeIcon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
+        </svg>
+    </button>
 
     <!-- JavaScript -->
-    <script src="Javascript.js?v=7"></script>
+    <script src="Javascript.js?v=8"></script>
 
 </body>
 </html>
